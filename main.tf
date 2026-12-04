@@ -72,6 +72,7 @@ module "metaflow-ui" {
 
   METAFLOW_DATASTORE_SYSROOT_S3      = module.metaflow-datastore.METAFLOW_DATASTORE_SYSROOT_S3
   certificate_arn                    = var.ui_certificate_arn
+  ssl_policy                         = var.ui_ssl_policy
   metadata_service_security_group_id = module.metaflow-metadata-service.metadata_service_security_group_id
 
   extra_ui_static_env_vars  = var.extra_ui_static_env_vars

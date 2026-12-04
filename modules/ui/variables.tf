@@ -86,6 +86,13 @@ variable "certificate_arn" {
   description = "SSL certificate ARN. The certificate will be used by the UI load balancer."
 }
 
+variable "ssl_policy" {
+  type        = string
+  default     = "ELBSecurityPolicy-TLS13-1-2-PQ-2025-09"
+  nullable    = false
+  description = "SSL policy for the UI load balancer's HTTPS listener."
+}
+
 variable "metadata_service_security_group_id" {
   type        = string
   description = "The security group ID used by the MetaData service. This security group should allow connections to the RDS instance."
