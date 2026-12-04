@@ -1,12 +1,12 @@
 resource "aws_batch_compute_environment" "this" {
   /* Unique name for compute environment.
-     We use compute_environment_name_prefix opposed to just compute_environment_name as batch compute environments must
+     We use name_prefix opposed to just name as batch compute environments must
      be created and destroyed, never edited. This way when we go to make a "modification" we will stand up a new
      batch compute environment with a new unique name and once that succeeds, the old one will be torn down. If we had
-     just used compute_environment_name, then there would be a conflict when we went to stand up the new
+     just used name, then there would be a conflict when we went to stand up the new
      compute_environment that had the modifications applied and the process would fail.
   */
-  compute_environment_name_prefix = local.compute_env_prefix_name
+  name_prefix = local.compute_env_prefix_name
 
   # Give permissions so the batch service can make API calls.
   service_role = aws_iam_role.batch_execution_role.arn
@@ -79,9 +79,11 @@ resource "aws_batch_job_queue" "this" {
   name     = local.batch_queue_name
   state    = "ENABLED"
   priority = 1
-  compute_environments = [
-    aws_batch_compute_environment.this.arn
-  ]
+
+  compute_environment_order {
+    compute_environment = aws_batch_compute_environment.this.arn
+    order               = 0
+  }
 
   tags = var.standard_tags
 }

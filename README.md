@@ -4,6 +4,8 @@
 
 Terraform module that provisions AWS resources to run [Metaflow](https://metaflow.org/) in production.
 
+This module requires Terraform 1.4 or later and the AWS provider 6.0 or later. If you're upgrading an existing deployment, follow the [AWS provider v6 upgrade guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/version-6-upgrade).
+
 This module consists of submodules that can be used separately as well:
 
 - AWS Batch cluster to run Metaflow steps ([`metaflow-computation`](./modules/computation))
