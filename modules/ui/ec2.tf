@@ -119,6 +119,7 @@ resource "aws_lb_listener" "this" {
   protocol          = "HTTPS"
 
   certificate_arn = var.certificate_arn
+  ssl_policy      = var.ssl_policy
 
   default_action {
     type             = "forward"

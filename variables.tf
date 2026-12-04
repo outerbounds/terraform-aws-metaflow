@@ -165,6 +165,12 @@ variable "ui_certificate_arn" {
   description = "SSL certificate for UI. If set to empty string, UI is disabled. "
 }
 
+variable "ui_ssl_policy" {
+  type        = string
+  default     = "ELBSecurityPolicy-TLS13-1-2-PQ-2025-09"
+  description = "SSL policy for the UI load balancer's HTTPS listener."
+}
+
 variable "ui_allow_list" {
   type        = list(string)
   default     = []
