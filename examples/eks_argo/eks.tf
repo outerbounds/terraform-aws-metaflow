@@ -1,27 +1,23 @@
 
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "20.37.2"
+  version = "21.0.0"
 
-  cluster_name    = local.cluster_name
-  cluster_version = "1.33"
-  subnet_ids      = module.vpc.private_subnets
-  enable_irsa     = true
-  tags            = local.tags
+  name               = local.cluster_name
+  kubernetes_version = "1.33"
+  subnet_ids         = module.vpc.private_subnets
+  enable_irsa        = true
+  tags               = local.tags
 
   vpc_id = module.vpc.vpc_id
 
-  eks_managed_node_group_defaults = {
-    ami_type  = "AL2023_x86_64_STANDARD"
-    disk_size = 100
-  }
-
-
   eks_managed_node_groups = {
     main = {
-      desired_capacity = 1
-      max_capacity     = 5
-      min_capacity     = 1
+      ami_type     = "AL2023_x86_64_STANDARD"
+      disk_size    = 100
+      desired_size = 1
+      max_size     = 5
+      min_size     = 1
 
       instance_types = ["r5.large"]
       update_config = {
@@ -39,7 +35,7 @@ module "eks" {
 
 resource "aws_iam_policy" "default_node" {
   name_prefix = "${local.cluster_name}-default"
-  description = "Default policy for cluster ${module.eks.cluster_id}"
+  description = "Default policy for cluster ${module.eks.cluster_name}"
   policy      = data.aws_iam_policy_document.default_node.json
 }
 
@@ -59,7 +55,7 @@ data "aws_iam_policy_document" "default_node" {
 
 resource "aws_iam_policy" "cluster_autoscaler" {
   name_prefix = "cluster-autoscaler"
-  description = "EKS cluster-autoscaler policy for cluster ${module.eks.cluster_id}"
+  description = "EKS cluster-autoscaler policy for cluster ${module.eks.cluster_name}"
   policy      = data.aws_iam_policy_document.cluster_autoscaler.json
 }
 
@@ -93,7 +89,7 @@ data "aws_iam_policy_document" "cluster_autoscaler" {
 
     condition {
       test     = "StringEquals"
-      variable = "autoscaling:ResourceTag/kubernetes.io/cluster/${module.eks.cluster_id}"
+      variable = "autoscaling:ResourceTag/kubernetes.io/cluster/${module.eks.cluster_name}"
       values   = ["owned"]
     }
 
@@ -107,11 +103,11 @@ data "aws_iam_policy_document" "cluster_autoscaler" {
 
 
 data "aws_eks_cluster" "cluster" {
-  name = module.eks.cluster_id
+  name = module.eks.cluster_name
 }
 
 data "aws_eks_cluster_auth" "cluster" {
-  name = module.eks.cluster_id
+  name = module.eks.cluster_name
 }
 
 data "aws_caller_identity" "current" {}
